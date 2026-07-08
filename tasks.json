@@ -1,14 +1,14 @@
 [
   {
-    "id": "4da9338f-9076-430b-8b7f-cd92d3a52e88",
-    "title": "Test task",
+    "id": "7feedfa5-5cfd-4de9-b9ab-1e2ebe2b169e",
+    "title": "Urgent submit assignment",
     "completed": false,
-    "priority": "medium"
+    "priority": "high"
   },
   {
-    "id": "4996736a-24bc-4084-963b-ea429115bd77",
-    "title": "End-to-end test task",
+    "id": "c145ff4f-a02d-47d0-aa39-f10f5adef614",
+    "title": "someday learn painting",
     "completed": false,
-    "priority": "medium"
+    "priority": "low"
   }
 ]
