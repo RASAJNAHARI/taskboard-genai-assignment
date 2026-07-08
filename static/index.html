@@ -1,0 +1,141 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>TaskBoard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body class="bg-slate-100 min-h-screen">
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      const priorityColor = {
+        high: "bg-red-100 text-red-700 border-red-300",
+        medium: "bg-yellow-100 text-yellow-700 border-yellow-300",
+        low: "bg-green-100 text-green-700 border-green-300",
+      };
+
+      function App() {
+        const [tasks, setTasks] = useState([]);
+        const [title, setTitle] = useState("");
+
+        const fetchTasks = () =>
+          fetch("/api/tasks")
+            .then((r) => r.json())
+            .then(setTasks);
+        useEffect(() => {
+          fetchTasks();
+        }, []);
+
+        const addTask = async () => {
+          if (!title.trim()) return;
+          await fetch("/api/tasks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title }),
+          });
+          setTitle("");
+          fetchTasks();
+        };
+
+        const toggleTask = async (id) => {
+          await fetch(`/api/tasks/${id}/complete`, { method: "PATCH" });
+          fetchTasks();
+        };
+
+        const deleteTask = async (id) => {
+          await fetch(`/api/tasks/${id}`, { method: "DELETE" });
+          fetchTasks();
+        };
+
+        const sorted = [...tasks].sort((a, b) => {
+          const order = { high: 0, medium: 1, low: 2 };
+          return order[a.priority] - order[b.priority];
+        });
+
+        const done = tasks.filter((t) => t.completed).length;
+        const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+
+        return (
+          <div className="max-w-xl mx-auto py-12 px-4">
+            <h1 className="text-3xl font-bold mb-6 text-slate-800">
+              TaskBoard
+            </h1>
+
+            <div className="flex gap-2 mb-4">
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && addTask()}
+                placeholder="What needs doing? (try 'urgent...' or 'someday...')"
+                className="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              />
+              <button
+                onClick={addTask}
+                className="bg-indigo-600 text-white px-4 py-2 rounded-lg hover:bg-indigo-700"
+              >
+                Add Task
+              </button>
+            </div>
+
+            <div className="mb-6">
+              <div className="flex justify-between text-sm text-slate-600 mb-1">
+                <span>Progress</span>
+                <span>{pct}%</span>
+              </div>
+              <div className="w-full bg-slate-200 rounded-full h-3">
+                <div
+                  className="bg-indigo-600 h-3 rounded-full transition-all"
+                  style={{ width: `${pct}%` }}
+                ></div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {sorted.map((t) => (
+                <div
+                  key={t.id}
+                  className={`flex items-center justify-between border rounded-lg px-3 py-2 ${priorityColor[t.priority]}`}
+                >
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="checkbox"
+                      checked={t.completed}
+                      onChange={() => toggleTask(t.id)}
+                      className="w-4 h-4"
+                    />
+                    <span
+                      className={t.completed ? "line-through opacity-60" : ""}
+                    >
+                      {t.title}
+                    </span>
+                    <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded-full border">
+                      {t.priority}
+                    </span>
+                  </div>
+                  <button
+                    onClick={() => deleteTask(t.id)}
+                    className="text-red-500 hover:text-red-700 font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+              {tasks.length === 0 && (
+                <p className="text-slate-400 text-center py-8">
+                  No tasks yet — add one above.
+                </p>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+  </body>
+</html>
