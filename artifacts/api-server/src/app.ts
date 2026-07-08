@@ -27,12 +27,10 @@ app.use(
   }),
 );
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
 
-app.use("/api", router);
-
-// Proxy all non-/api requests to the FastAPI app on port 8000
+// Proxy ALL requests to FastAPI BEFORE body parsers.
+// Body parsers drain the raw stream; if they run first the proxy
+// forwards an empty body and FastAPI never receives POST data.
 app.use(
   "/",
   createProxyMiddleware({
